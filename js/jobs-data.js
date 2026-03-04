@@ -27,6 +27,9 @@ for (let i = 1; i <= 60; i++) {
     const description = `Join ${company} as a ${role} and help us build scalable solutions. We are looking for passionate individuals with a strong foundation in computer science principles. You will be working closely with our experienced engineering team to deliver high-quality products. ` +
         (mode === 'Remote' ? 'This role is fully remote, offering great work-life balance.' : `This is a ${mode.toLowerCase()} role based out of our ${location} office.`);
 
+    const linkedInQuery = encodeURIComponent(`${role} ${company}`);
+    const linkedInLocation = encodeURIComponent(location === 'Delhi NCR' ? 'Delhi' : location);
+
     jobs.push({
         id: `job-${i}`,
         title: role,
@@ -38,7 +41,7 @@ for (let i = 1; i <= 60; i++) {
         source,
         postedDaysAgo,
         salaryRange,
-        applyUrl: `https://example.com/apply/${i}`,
+        applyUrl: `https://www.linkedin.com/jobs/search/?keywords=${linkedInQuery}&location=${linkedInLocation}&f_E=1%2C2%2C3`,
         description
     });
 }

@@ -103,9 +103,135 @@
             justify-content: center;
         }
     </style>
+    <style>
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: var(--space-4);
+            right: var(--space-4);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .toast {
+            background: var(--color-white);
+            color: var(--color-text);
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--color-border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast--applied {
+            border-left-color: #1e88e5;
+        }
+
+        .toast--rejected {
+            border-left-color: #e53935;
+        }
+
+        .toast--selected {
+            border-left-color: #43a047;
+        }
+
+        .toast--neutral {
+            border-left-color: var(--color-border);
+        }
+
+        .status-btn-group {
+            display: flex;
+            gap: 4px;
+            margin-top: var(--space-2);
+        }
+
+        .status-btn {
+            font-size: 10px;
+            padding: 2px 6px;
+            border: 1px solid var(--color-border);
+            background: var(--color-white);
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            opacity: 0.6;
+            transition: all 0.2s;
+        }
+
+        .status-btn:hover {
+            opacity: 1;
+            border-color: var(--color-text);
+        }
+
+        .status-btn.active {
+            opacity: 1;
+            color: white;
+            border-color: transparent;
+        }
+
+        .status-btn--applied.active {
+            background: #1e88e5;
+        }
+
+        .status-btn--rejected.active {
+            background: #e53935;
+        }
+
+        .status-btn--selected.active {
+            background: #43a047;
+        }
+
+        .status-btn--not-applied.active {
+            background: #757575;
+        }
+
+        .badge-status {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .badge-status--applied {
+            background: #1e88e5;
+        }
+
+        .badge-status--rejected {
+            background: #e53935;
+        }
+
+        .badge-status--selected {
+            background: #43a047;
+        }
+
+        .badge-status--not-applied {
+            background: #757575;
+        }
+    </style>
 </head>
 
-<body>
+<body class="bg-offwhite text-color">
+    <div class="toast-container" id="toast-container"></div>
     <div class="app-container">
         <!-- TOP NAVIGATION BAR -->
         <header class="top-bar">
@@ -188,6 +314,13 @@
                             <option>LinkedIn</option>
                             <option>Naukri</option>
                             <option>Indeed</option>
+                        </select>
+                        <select id="filter-status" class="input" style="width: auto;">
+                            <option value="">Any Status</option>
+                            <option value="Not Applied">Not Applied</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Selected">Selected</option>
                         </select>
                         <select id="filter-sort" class="input" style="width: auto;">
                             <option value="latest">Sort: Latest</option>
@@ -322,6 +455,22 @@
                                 <p>This digest was generated based on your preferences.</p>
                             </footer>
                         </div>
+
+                        <!-- Recent Status Updates Section -->
+                        <div id="status-updates-section" class="card"
+                            style="margin-top: var(--space-4); background: white; border: 1px solid var(--color-border);">
+                            <h2
+                                style="font-family: var(--font-serif); font-size: var(--text-lg); margin-bottom: var(--space-3);">
+                                Recent Status Updates</h2>
+                            <div id="status-updates-list"
+                                style="display: flex; flex-direction: column; gap: var(--space-2);">
+                                <!-- Status updates here -->
+                            </div>
+                            <div id="status-updates-empty"
+                                style="text-align: center; opacity: 0.5; font-size: var(--text-sm); padding: var(--space-3);">
+                                No recent status changes recorded.
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -452,8 +601,29 @@
         </div>
     </div>
 
-    <script src="js/jobs-data.js"></script>
+    <script src="js/jobs-data.js?v=2"></script>
     <script src="js/design-system.js"></script>
+    <script>
+        // ============================================
+        // STARTUP MIGRATION: Clear stale example.com digests
+        // ============================================
+        (function () {
+            try {
+                // Remove any stored digest that contains the old example.com URLs
+                Object.keys(localStorage).forEach(function (key) {
+                    if (key.startsWith('jobTrackerDigest_')) {
+                        try {
+                            var digest = JSON.parse(localStorage.getItem(key));
+                            if (Array.isArray(digest) && digest.length > 0 && digest[0].applyUrl && digest[0].applyUrl.includes('example.com')) {
+                                localStorage.removeItem(key);
+                                console.log('[Migration] Cleared stale digest:', key);
+                            }
+                        } catch (e) { }
+                    }
+                });
+            } catch (e) { }
+        })();
+    </script>
     <script>
         // Simple Client-Side Router
         document.addEventListener('DOMContentLoaded', () => {
@@ -570,13 +740,63 @@
             const filterMode = document.getElementById('filter-mode');
             const filterExp = document.getElementById('filter-exp');
             const filterSource = document.getElementById('filter-source');
+            const filterStatus = document.getElementById('filter-status');
             const filterSort = document.getElementById('filter-sort');
 
             let savedJobIds = JSON.parse(localStorage.getItem('savedJobIds') || '[]');
+            let jobTrackerStatuses = JSON.parse(localStorage.getItem('jobTrackerStatuses') || '{}');
+            let statusLog = JSON.parse(localStorage.getItem('jobTrackerStatusLog') || '[]');
 
             function saveJobData() {
                 localStorage.setItem('savedJobIds', JSON.stringify(savedJobIds));
+                localStorage.setItem('jobTrackerStatuses', JSON.stringify(jobTrackerStatuses));
+                localStorage.setItem('jobTrackerStatusLog', JSON.stringify(statusLog));
             }
+
+            window.showToast = function (message, type = 'neutral') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast toast--${type.toLowerCase().replace(' ', '-')}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(20px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            };
+
+            window.updateJobStatus = function (jobId, status) {
+                const job = window.JOBS_DATA.find(j => j.id === jobId);
+                if (!job) return;
+
+                const prevStatus = jobTrackerStatuses[jobId] || 'Not Applied';
+                if (prevStatus === status) return;
+
+                jobTrackerStatuses[jobId] = status;
+
+                // Add to log
+                statusLog.unshift({
+                    jobId,
+                    title: job.title,
+                    company: job.company,
+                    status,
+                    date: new Date().toISOString()
+                });
+                // Keep only last 20
+                if (statusLog.length > 20) statusLog.pop();
+
+                saveJobData();
+                showToast(`Status updated: ${status}`, status);
+
+                // Defer re-renders slightly to allow browser to handle the click event (especially links)
+                setTimeout(() => {
+                    renderDashboard();
+                    renderSavedJobs();
+                    renderStatusUpdates();
+                    if (window.renderDigest) window.renderDigest();
+                }, 50);
+            };
 
             window.saveJobTrackerPreferences = function () {
                 const roleKeywords = document.getElementById('pref-role').value.split(',').map(s => s.trim().toLowerCase()).filter(s => s);
@@ -720,7 +940,9 @@
                 saveBtn.textContent = savedJobIds.includes(job.id) ? 'Unsave Job' : 'Save Job';
                 saveBtn.onclick = () => window.toggleSaveJob(job.id);
 
-                document.getElementById('modal-apply-btn').href = job.applyUrl;
+                const applyBtn = document.getElementById('modal-apply-btn');
+                applyBtn.href = job.applyUrl;
+                applyBtn.onclick = () => window.updateJobStatus(job.id, 'Applied');
                 document.getElementById('job-modal').style.display = 'flex';
             };
 
@@ -732,15 +954,24 @@
                 const isSaved = savedJobIds.includes(job.id);
                 const score = calculateMatchScore(job, prefs);
                 const scoreColor = getScoreColor(score);
+                const status = jobTrackerStatuses[job.id] || 'Not Applied';
+                const statusClass = status.toLowerCase().replace(' ', '-');
 
                 return `
                 <div class="card card--no-shadow" style="margin-bottom: var(--space-3); position: relative;">
                     ${prefs ? `
-                    <div style="position: absolute; top: var(--space-3); right: var(--space-3); font-size: var(--text-xs); font-weight: 700; color: white; background: ${scoreColor}; padding: 4px 8px; border-radius: 20px;">
-                        ${score}% Match
-                    </div>` : ''}
+                    <div style="position: absolute; top: var(--space-3); right: var(--space-3); display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                        <div style="font-size: var(--text-xs); font-weight: 700; color: white; background: ${scoreColor}; padding: 4px 8px; border-radius: 20px;">
+                            ${score}% Match
+                        </div>
+                        <span class="badge-status badge-status--${statusClass}">${status}</span>
+                    </div>` : `
+                    <div style="position: absolute; top: var(--space-3); right: var(--space-3);">
+                         <span class="badge-status badge-status--${statusClass}">${status}</span>
+                    </div>
+                    `}
                     
-                    <div style="padding-right: 80px;">
+                    <div style="padding-right: 100px;">
                         <h3 style="margin-bottom: var(--space-1);">${job.title}</h3>
                         <p style="font-weight: 500; font-size: var(--text-sm);">${job.company}</p>
                     </div>
@@ -755,10 +986,19 @@
                         <p style="font-size: var(--text-xs); opacity: 0.6; margin: 0;">Posted ${job.postedDaysAgo} days ago • via ${job.source}</p>
                     </div>
 
-                    <div style="display: flex; gap: var(--space-2); margin-top: var(--space-3);">
-                        <button class="btn btn--secondary" onclick="viewJob('${job.id}')">View</button>
-                        <button class="btn btn--secondary" onclick="toggleSaveJob('${job.id}')">${isSaved ? 'Unsave' : 'Save'}</button>
-                        <a href="${job.applyUrl}" target="_blank" class="btn btn--primary">Apply</a>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; margin-top: var(--space-3);">
+                        <div style="display: flex; gap: var(--space-2);">
+                            <button class="btn btn--secondary btn--sm" onclick="viewJob('${job.id}')">View</button>
+                            <button class="btn btn--secondary btn--sm" onclick="toggleSaveJob('${job.id}')">${isSaved ? 'Unsave' : 'Save'}</button>
+                            <a href="${job.applyUrl}" target="_blank" class="btn btn--primary btn--sm" onclick="window.updateJobStatus('${job.id}', 'Applied')">Apply</a>
+                        </div>
+                        
+                        <div class="status-btn-group">
+                            <button class="status-btn status-btn--not-applied ${status === 'Not Applied' ? 'active' : ''}" onclick="window.updateJobStatus('${job.id}', 'Not Applied')">Not Applied</button>
+                            <button class="status-btn status-btn--applied ${status === 'Applied' ? 'active' : ''}" onclick="window.updateJobStatus('${job.id}', 'Applied')">Applied</button>
+                            <button class="status-btn status-btn--rejected ${status === 'Rejected' ? 'active' : ''}" onclick="window.updateJobStatus('${job.id}', 'Rejected')">Rejected</button>
+                            <button class="status-btn status-btn--selected ${status === 'Selected' ? 'active' : ''}" onclick="window.updateJobStatus('${job.id}', 'Selected')">Selected</button>
+                        </div>
                     </div>
                 </div>
                 `;
@@ -779,22 +1019,25 @@
                 const mode = filterMode.value;
                 const exp = filterExp.value;
                 const src = filterSource.value;
+                const stat = filterStatus.value;
                 const sort = filterSort.value;
                 const onlyMatches = toggleMatches.checked;
 
                 let filtered = window.JOBS_DATA.map(job => ({
                     ...job,
                     _score: calculateMatchScore(job, prefs),
-                    _salaryVal: parseSalary(job.salaryRange)
+                    _salaryVal: parseSalary(job.salaryRange),
+                    _status: jobTrackerStatuses[job.id] || 'Not Applied'
                 })).filter(job => {
                     const matchSearch = job.title.toLowerCase().includes(term) || job.company.toLowerCase().includes(term);
                     const matchLoc = loc ? job.location === loc : true;
                     const matchMode = mode ? job.mode === mode : true;
                     const matchExp = exp ? job.experience === exp : true;
                     const matchSrc = src ? job.source === src : true;
+                    const matchStat = stat ? job._status === stat : true;
                     const matchThreshold = onlyMatches ? (prefs ? job._score >= prefs.minMatchScore : true) : true;
 
-                    return matchSearch && matchLoc && matchMode && matchExp && matchSrc && matchThreshold;
+                    return matchSearch && matchLoc && matchMode && matchExp && matchSrc && matchStat && matchThreshold;
                 });
 
                 if (sort === 'score') {
@@ -948,9 +1191,10 @@
                                     <p style="margin: var(--space-1) 0; font-weight: 500; font-size: var(--text-sm);">${job.company}</p>
                                     <p style="margin: 0; opacity: 0.7; font-size: var(--text-xs);">${job.location} • ${job.experience}</p>
                                 </div>
-                                <div style="text-align: right;">
+                                <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
                                     <div style="font-size: var(--text-sm); font-weight: 700; color: ${getScoreColor(job._score)};">${job._score}% Match</div>
-                                    <a href="${job.applyUrl}" target="_blank" class="btn btn--primary btn--sm" style="margin-top: var(--space-2); display: inline-block;">Apply Now</a>
+                                    <span class="badge-status badge-status--${(jobTrackerStatuses[job.id] || 'Not Applied').toLowerCase().replace(' ', '-')}">${jobTrackerStatuses[job.id] || 'Not Applied'}</span>
+                                    <a href="${job.applyUrl}" target="_blank" class="btn btn--primary btn--sm" style="margin-top: var(--space-2); display: inline-block;" onclick="window.updateJobStatus('${job.id}', 'Applied')">Apply Now</a>
                                 </div>
                             </div>
                         </div>
@@ -999,8 +1243,31 @@
                 window.renderDigest();
             };
 
+            window.renderStatusUpdates = function () {
+                const list = document.getElementById('status-updates-list');
+                const empty = document.getElementById('status-updates-empty');
+                if (!list) return;
+
+                if (statusLog.length === 0) {
+                    list.innerHTML = '';
+                    empty.style.display = 'block';
+                } else {
+                    empty.style.display = 'none';
+                    list.innerHTML = statusLog.map(update => `
+                        <div style="font-size: var(--text-xs); background: var(--color-background); padding: var(--space-2); border-radius: 4px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>${update.title}</strong> at ${update.company}
+                                <br/>
+                                <span style="opacity: 0.6;">Changed ${new Date(update.date).toLocaleDateString()}</span>
+                            </div>
+                            <span class="badge-status badge-status--${update.status.toLowerCase().replace(' ', '-')}">${update.status}</span>
+                        </div>
+                    `).join('');
+                }
+            };
+
             // Bind filters
-            [filterSearch, filterLocation, filterMode, filterExp, filterSource, filterSort, toggleMatches].forEach(el => {
+            [filterSearch, filterLocation, filterMode, filterExp, filterSource, filterStatus, filterSort, toggleMatches].forEach(el => {
                 if (el) el.addEventListener('input', renderDashboard);
             });
 
@@ -1009,6 +1276,7 @@
             renderDashboard();
             renderSavedJobs();
             window.renderDigest();
+            window.renderStatusUpdates();
 
         });
     </script>
