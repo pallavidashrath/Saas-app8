@@ -23,6 +23,8 @@
   --color-white: #FFFFFF;
   --color-border: #D9D9D9;
   --color-border-focus: #111111;
+  --color-surface: #FFFFFF;           /* Card background */
+  --color-text-secondary: #757575;    /* Secondary text */
   
   /* Functional Colors */
   --color-button-primary: #8B0000;

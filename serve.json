@@ -1,9 +1,32 @@
 {
   "rewrites": [
-    { "source": "/dashboard", "destination": "/app.html" },
-    { "source": "/saved", "destination": "/app.html" },
-    { "source": "/digest", "destination": "/app.html" },
-    { "source": "/settings", "destination": "/app.html" },
-    { "source": "/proof", "destination": "/app.html" }
+    {
+      "source": "/dashboard",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/saved",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/digest",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/proof",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/jt/07-test",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/jt/08-ship",
+      "destination": "/app.html"
+    }
   ]
 }

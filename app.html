@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Job Notification App</title>
-    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="/css/design-system.css">
     <style>
         /* Specific adjustments for the App Shell based on the rules */
         .app-nav {
@@ -227,10 +227,152 @@
         .badge-status--not-applied {
             background: #757575;
         }
+
+        /* ============================================
+           TEST CHECKLIST STYLES
+        ============================================ */
+        .test-page-wrap {
+            max-width: 680px;
+            margin: var(--space-5) auto;
+            padding: 0 var(--space-3);
+        }
+
+        .test-summary-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .test-score-display {
+            font-size: var(--text-2xl);
+            font-weight: 800;
+            font-family: var(--font-serif);
+            color: var(--color-text-primary);
+        }
+
+        .test-score-display span {
+            color: var(--color-accent);
+        }
+
+        .test-warning {
+            font-size: var(--text-sm);
+            color: #c0392b;
+            font-weight: 500;
+            background: #fdecea;
+            border: 1px solid #f5c6c6;
+            border-radius: 6px;
+            padding: var(--space-2) var(--space-3);
+        }
+
+        .test-success {
+            font-size: var(--text-sm);
+            color: #2e7d32;
+            font-weight: 500;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 6px;
+            padding: var(--space-2) var(--space-3);
+        }
+
+        .checklist-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: var(--space-4);
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+            transition: background 0.15s ease;
+            cursor: pointer;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-item:hover {
+            background: var(--color-background);
+        }
+
+        .checklist-item.is-checked {
+            background: #f0fdf4;
+        }
+
+        .checklist-item.is-checked label {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .checklist-checkbox {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            accent-color: var(--color-accent);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .checklist-label-wrap {
+            flex: 1;
+        }
+
+        .checklist-label-wrap label {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            display: block;
+        }
+
+        .checklist-tooltip {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            margin-top: 2px;
+        }
+
+        .ship-lock-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: var(--space-5);
+            text-align: center;
+        }
+
+        .ship-lock-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-3);
+            display: block;
+        }
+
+        .ship-unlock-card {
+            background: #f0fdf4;
+            border: 1px solid #c8e6c9;
+            border-radius: 10px;
+            padding: var(--space-5);
+            text-align: center;
+        }
+
+        .ship-unlock-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-3);
+            display: block;
+        }
     </style>
 </head>
 
-<body class="bg-offwhite text-color">
+<body style="background-color: #F7F6F3; color: #111111; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
     <div class="toast-container" id="toast-container"></div>
     <div class="app-container">
         <!-- TOP NAVIGATION BAR -->
@@ -243,6 +385,8 @@
                 <a href="/digest" class="nav-link" data-route="/digest">Digest</a>
                 <a href="/settings" class="nav-link" data-route="/settings">Settings</a>
                 <a href="/proof" class="nav-link" data-route="/proof">Proof</a>
+                <a href="/jt/07-test" class="nav-link" data-route="/jt/07-test">Tests</a>
+                <a href="/jt/08-ship" class="nav-link" data-route="/jt/08-ship">Ship</a>
             </nav>
 
             <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
@@ -255,6 +399,8 @@
             <a href="/digest" class="nav-link" data-route="/digest">Digest</a>
             <a href="/settings" class="nav-link" data-route="/settings">Settings</a>
             <a href="/proof" class="nav-link" data-route="/proof">Proof</a>
+            <a href="/jt/07-test" class="nav-link" data-route="/jt/07-test">Tests</a>
+            <a href="/jt/08-ship" class="nav-link" data-route="/jt/08-ship">Ship</a>
         </nav>
 
         <!-- MAIN CONTENT (ROUTE VIEWS) -->
@@ -562,6 +708,192 @@
                 </div>
             </section>
 
+            <!-- Test Checklist Route: /jt/07-test -->
+            <section id="route-jt-test" class="route-view">
+                <div class="test-page-wrap">
+                    <h1
+                        style="font-family: var(--font-serif); font-size: var(--text-2xl); margin-bottom: var(--space-2);">
+                        Built-In Test Checklist</h1>
+                    <p
+                        style="color: var(--color-text-secondary); font-size: var(--text-sm); margin-bottom: var(--space-4);">
+                        Verify all features before shipping. Mark each test as passed.</p>
+
+                    <!-- Live Score Summary -->
+                    <div class="test-summary-card">
+                        <div>
+                            <div class="test-score-display">Tests Passed: <span id="tc-passed">0</span> / 10</div>
+                            <div
+                                style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;">
+                                Checklist auto-saves to localStorage</div>
+                        </div>
+                        <div id="tc-status-msg" class="test-warning">⚠ Resolve all issues before shipping.</div>
+                    </div>
+
+                    <!-- Checklist -->
+                    <div class="checklist-card" id="tc-list">
+
+                        <div class="checklist-item" id="tc-row-0" onclick="window.toggleTest(0)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-0"
+                                onclick="event.stopPropagation(); window.toggleTest(0)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-0">Preferences persist after refresh</label>
+                                <div class="checklist-tooltip">💡 How to test: Save preferences in /settings, refresh,
+                                    re-open /settings — fields should be pre-filled.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-1" onclick="window.toggleTest(1)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-1"
+                                onclick="event.stopPropagation(); window.toggleTest(1)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-1">Match score calculates correctly</label>
+                                <div class="checklist-tooltip">💡 How to test: Set role keyword matching a job title —
+                                    that job should show a higher % Match than others.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-2" onclick="window.toggleTest(2)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-2"
+                                onclick="event.stopPropagation(); window.toggleTest(2)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-2">&ldquo;Show only matches&rdquo; toggle works</label>
+                                <div class="checklist-tooltip">💡 How to test: On /dashboard, check &ldquo;Show only
+                                    jobs above my threshold&rdquo; — list should filter to scored jobs only.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-3" onclick="window.toggleTest(3)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-3"
+                                onclick="event.stopPropagation(); window.toggleTest(3)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-3">Save job persists after refresh</label>
+                                <div class="checklist-tooltip">💡 How to test: Save a job on /dashboard, refresh page,
+                                    go to /saved — the job should still be there.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-4" onclick="window.toggleTest(4)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-4"
+                                onclick="event.stopPropagation(); window.toggleTest(4)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-4">Apply opens in new tab</label>
+                                <div class="checklist-tooltip">💡 How to test: Click Apply on any job card — a new tab
+                                    should open with LinkedIn job search URL.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-5" onclick="window.toggleTest(5)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-5"
+                                onclick="event.stopPropagation(); window.toggleTest(5)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-5">Status update persists after refresh</label>
+                                <div class="checklist-tooltip">💡 How to test: Set a job to &ldquo;Applied&rdquo;,
+                                    refresh the page — the badge should still show &ldquo;Applied&rdquo;.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-6" onclick="window.toggleTest(6)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-6"
+                                onclick="event.stopPropagation(); window.toggleTest(6)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-6">Status filter works correctly</label>
+                                <div class="checklist-tooltip">💡 How to test: Mark a job &ldquo;Rejected&rdquo;, then
+                                    select &ldquo;Rejected&rdquo; from the Status dropdown — only that job should
+                                    appear.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-7" onclick="window.toggleTest(7)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-7"
+                                onclick="event.stopPropagation(); window.toggleTest(7)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-7">Digest generates top 10 by score</label>
+                                <div class="checklist-tooltip">💡 How to test: On /digest, click &ldquo;Generate Today's
+                                    9AM Digest&rdquo; — 10 jobs should appear sorted by match score.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-8" onclick="window.toggleTest(8)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-8"
+                                onclick="event.stopPropagation(); window.toggleTest(8)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-8">Digest persists for the day</label>
+                                <div class="checklist-tooltip">💡 How to test: Generate digest, refresh the page, go to
+                                    /digest — the same digest should reload without re-generating.</div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="tc-row-9" onclick="window.toggleTest(9)">
+                            <input class="checklist-checkbox" type="checkbox" id="tc-9"
+                                onclick="event.stopPropagation(); window.toggleTest(9)">
+                            <div class="checklist-label-wrap">
+                                <label for="tc-9">No console errors on main pages</label>
+                                <div class="checklist-tooltip">💡 How to test: Open DevTools (F12 → Console), visit
+                                    Dashboard, Saved, Digest, Settings — verify zero red errors.</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Reset Button -->
+                    <div style="display: flex; justify-content: flex-end;">
+                        <button class="btn btn--secondary btn--sm" onclick="window.resetTestChecklist()"
+                            style="opacity: 0.7;">↺ Reset Test Status</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ship Route: /jt/08-ship -->
+            <section id="route-jt-ship" class="route-view">
+                <div class="test-page-wrap">
+                    <h1
+                        style="font-family: var(--font-serif); font-size: var(--text-2xl); margin-bottom: var(--space-2);">
+                        Ship Readiness</h1>
+                    <p
+                        style="color: var(--color-text-secondary); font-size: var(--text-sm); margin-bottom: var(--space-4);">
+                        All 10 checklist tests must pass before you can ship.</p>
+
+                    <div id="ship-locked-view" class="ship-lock-card">
+                        <span class="ship-lock-icon">🔒</span>
+                        <h2 style="font-family: var(--font-serif); margin-bottom: var(--space-2);">Complete all tests
+                            before shipping.</h2>
+                        <p
+                            style="color: var(--color-text-secondary); font-size: var(--text-sm); margin-bottom: var(--space-4);">
+                            You have passed <strong id="ship-passed-count">0</strong> / 10 tests.<br>Go to the <a
+                                href="/jt/07-test" class="routing-link" data-route="/jt/07-test"
+                                style="color: var(--color-accent); font-weight: 600;">Test Checklist</a> and complete
+                            all tests first.</p>
+                        <div
+                            style="background: var(--color-background); border: 1px solid var(--color-border); border-radius: 6px; padding: var(--space-3); font-size: var(--text-xs); color: var(--color-text-secondary); max-width: 360px; margin: 0 auto;">
+                            <strong>Remaining:</strong> <span id="ship-remaining">10</span> test(s) still unchecked.
+                        </div>
+                    </div>
+
+                    <div id="ship-unlocked-view" class="ship-unlock-card" style="display: none;">
+                        <span class="ship-unlock-icon">🚀</span>
+                        <h2 style="font-family: var(--font-serif); margin-bottom: var(--space-2); color: #2e7d32;">All
+                            tests passed! Ready to ship.</h2>
+                        <p
+                            style="color: var(--color-text-secondary); font-size: var(--text-sm); margin-bottom: var(--space-4);">
+                            All 10 / 10 checklist items have been verified. Your build is production-ready.</p>
+                        <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
+                            <div
+                                style="background: var(--color-surface); border: 1px solid #c8e6c9; border-radius: 6px; padding: var(--space-3) var(--space-4); font-size: var(--text-sm);">
+                                ✅ Preferences &amp; Persistence<br>
+                                ✅ Match Scoring<br>
+                                ✅ Filters &amp; Toggles
+                            </div>
+                            <div
+                                style="background: var(--color-surface); border: 1px solid #c8e6c9; border-radius: 6px; padding: var(--space-3) var(--space-4); font-size: var(--text-sm);">
+                                ✅ Save &amp; Apply Flow<br>
+                                ✅ Status Tracking<br>
+                                ✅ Digest Engine
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
         </main>
     </div>
 
@@ -601,8 +933,8 @@
         </div>
     </div>
 
-    <script src="js/jobs-data.js?v=2"></script>
-    <script src="js/design-system.js"></script>
+    <script src="/js/jobs-data.js?v=2"></script>
+    <script src="/js/design-system.js"></script>
     <script>
         // ============================================
         // STARTUP MIGRATION: Clear stale example.com digests
@@ -645,7 +977,9 @@
                 '/saved': 'route-saved',
                 '/digest': 'route-digest',
                 '/settings': 'route-settings',
-                '/proof': 'route-proof'
+                '/proof': 'route-proof',
+                '/jt/07-test': 'route-jt-test',
+                '/jt/08-ship': 'route-jt-ship'
             };
 
             function navigateTo(path) {
@@ -690,6 +1024,12 @@
                 }
                 if (viewId === 'route-digest') {
                     if (typeof renderDigest === 'function') renderDigest();
+                }
+                if (viewId === 'route-jt-test') {
+                    if (typeof window.renderTestChecklist === 'function') window.renderTestChecklist();
+                }
+                if (viewId === 'route-jt-ship') {
+                    if (typeof window.renderShipStatus === 'function') window.renderShipStatus();
                 }
             }
 
@@ -1279,6 +1619,143 @@
             window.renderStatusUpdates();
 
         });
+
+        // ============================================
+        // TEST CHECKLIST SYSTEM
+        // ============================================
+        (function () {
+            var STORAGE_KEY = 'jobTrackerTestStatus';
+            var TOTAL = 10;
+
+            var TEST_LABELS = [
+                'Preferences persist after refresh',
+                'Match score calculates correctly',
+                '"Show only matches" toggle works',
+                'Save job persists after refresh',
+                'Apply opens in new tab',
+                'Status update persists after refresh',
+                'Status filter works correctly',
+                'Digest generates top 10 by score',
+                'Digest persists for the day',
+                'No console errors on main pages'
+            ];
+
+            function loadTestStatus() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var data = JSON.parse(raw);
+                        if (Array.isArray(data) && data.length === TOTAL) return data;
+                    }
+                } catch (e) { }
+                return Array(TOTAL).fill(false);
+            }
+
+            function saveTestStatus(statuses) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(statuses));
+                } catch (e) { }
+            }
+
+            function countPassed(statuses) {
+                return statuses.filter(Boolean).length;
+            }
+
+            window.renderTestChecklist = function () {
+                var statuses = loadTestStatus();
+                var passed = countPassed(statuses);
+
+                // Update counter
+                var passedEl = document.getElementById('tc-passed');
+                if (passedEl) passedEl.textContent = passed;
+
+                // Update summary status msg
+                var msgEl = document.getElementById('tc-status-msg');
+                if (msgEl) {
+                    if (passed === TOTAL) {
+                        msgEl.className = 'test-success';
+                        msgEl.textContent = '✅ All tests passed! Ready to ship.';
+                    } else {
+                        msgEl.className = 'test-warning';
+                        msgEl.textContent = '⚠ Resolve all issues before shipping.';
+                    }
+                }
+
+                // Update each checkbox row
+                for (var i = 0; i < TOTAL; i++) {
+                    var cbEl = document.getElementById('tc-' + i);
+                    var rowEl = document.getElementById('tc-row-' + i);
+                    if (cbEl) cbEl.checked = statuses[i];
+                    if (rowEl) {
+                        if (statuses[i]) {
+                            rowEl.classList.add('is-checked');
+                        } else {
+                            rowEl.classList.remove('is-checked');
+                        }
+                    }
+                }
+            };
+
+            window.toggleTest = function (index) {
+                var statuses = loadTestStatus();
+                statuses[index] = !statuses[index];
+                saveTestStatus(statuses);
+                window.renderTestChecklist();
+                // Also refresh ship status if on that route
+                window.renderShipStatus();
+            };
+
+            window.resetTestChecklist = function () {
+                saveTestStatus(Array(TOTAL).fill(false));
+                window.renderTestChecklist();
+                window.renderShipStatus();
+            };
+
+            window.renderShipStatus = function () {
+                var statuses = loadTestStatus();
+                var passed = countPassed(statuses);
+                var remaining = TOTAL - passed;
+
+                var lockedEl = document.getElementById('ship-locked-view');
+                var unlockedEl = document.getElementById('ship-unlocked-view');
+                var passedCountEl = document.getElementById('ship-passed-count');
+                var remainingEl = document.getElementById('ship-remaining');
+
+                if (!lockedEl || !unlockedEl) return;
+
+                if (passedCountEl) passedCountEl.textContent = passed;
+                if (remainingEl) remainingEl.textContent = remaining;
+
+                if (passed === TOTAL) {
+                    lockedEl.style.display = 'none';
+                    unlockedEl.style.display = 'block';
+                } else {
+                    lockedEl.style.display = 'block';
+                    unlockedEl.style.display = 'none';
+                }
+            };
+
+            // Run after DOM is ready
+            document.addEventListener('DOMContentLoaded', function () {
+                window.renderTestChecklist();
+                window.renderShipStatus();
+
+                // Re-bind routing links inside ship route (dynamically rendered)
+                document.addEventListener('click', function (e) {
+                    var link = e.target.closest('.routing-link[data-route]');
+                    if (link) {
+                        e.preventDefault();
+                        var path = link.getAttribute('data-route');
+                        if (typeof navigateTo === 'function') {
+                            navigateTo(path);
+                        } else {
+                            history.pushState(null, '', path);
+                            window.dispatchEvent(new PopStateEvent('popstate'));
+                        }
+                    }
+                });
+            });
+        })();
     </script>
 </body>
 
